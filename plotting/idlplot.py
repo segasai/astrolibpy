@@ -962,16 +962,18 @@ def tvhist2d(x,
             hist_range_reverse.append(False)
 
     binsRev = bins[::-1]
+    finite_set = np.isfinite(x1 + y1)
     if statistic is None:
         if not quick:
-            hh, yedges, xedges = np.histogram2d(y1,
-                                                x1,
-                                                range=hist_range_ordered,
-                                                bins=binsRev,
-                                                weights=weights1)
+            hh, yedges, xedges = np.histogram2d(
+                y1[finite_set],
+                x1[finite_set],
+                range=hist_range_ordered,
+                bins=binsRev,
+                weights=weights1[finite_set] if weights1 is not None else None)
             if weight_norm:
-                hh1, yedges, xedges = np.histogram2d(y1,
-                                                     x1,
+                hh1, yedges, xedges = np.histogram2d(y1[finite_set],
+                                                     x1[finite_set],
                                                      range=hist_range_ordered,
                                                      bins=binsRev,
                                                      weights=None)
@@ -979,19 +981,20 @@ def tvhist2d(x,
 
         else:
             import quick_hist
-            hh = quick_hist.quick_hist((y1, x1),
-                                       range=hist_range_ordered,
-                                       nbins=binsRev,
-                                       weights=weights1)
+            hh = quick_hist.quick_hist(
+                (y1[finite_set], x1[finite_set]),
+                range=hist_range_ordered,
+                nbins=binsRev,
+                weights=weights1[finite_set] if weights1 is not None else None)
             if weight_norm:
-                hh1 = quick_hist.quick_hist((y1, x1),
+                hh1 = quick_hist.quick_hist((y1[finite_set], x1[finite_set]),
                                             range=hist_range_ordered,
                                             nbins=binsRev)
                 hh = hh * 1. / hh1
     else:
-        hh = scipy.stats.binned_statistic_2d(y1,
-                                             x1,
-                                             weights1,
+        hh = scipy.stats.binned_statistic_2d(y1[finite_set],
+                                             x1[finite_set],
+                                             weights1[finite_set],
                                              statistic,
                                              range=hist_range_ordered,
                                              bins=binsRev).statistic
