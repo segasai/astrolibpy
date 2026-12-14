@@ -2,6 +2,15 @@ import sqlutilpy
 import numpy as np
 
 
+def _local_join(query, arrays, names, **kw):
+    if tuple(map(int, sqlutilpy.__version__.split('.')[:2])) < (0, 40):
+        # the older sqlutilpy needs the name of the temporary table
+        # rather than the {myTable} placeholder
+        return sqlutilpy.local_join(query.replace('{myTable}', 'mytable'),
+                                    'mytable', arrays, names, **kw)
+    return sqlutilpy.local_join(query, arrays, names, **kw)
+
+
 def doit(tabname,
          ra,
          dec,
@@ -91,11 +100,11 @@ def doit(tabname,
         conn=conn)
 
     if epoch is None:
-        RES = sqlutilpy.local_join(
+        RES = _local_join(
             str.format(
                 """
             select {colstring} from
-                  ( select * from mytable order by
+                  ( select * from {{myTable}} order by
             q3c_ang2ipix({your_ra},{your_dec})
                   ) as m
             left join lateral (select * from {tabname} as s where
@@ -103,7 +112,7 @@ def doit(tabname,
             s.{racol}, s.{deccol}, {rad}/3600.) and {extra}
                 order by q3c_dist(m.{your_ra}, m.{your_dec},
                 s.{racol},s.{deccol}) asc limit 1) as {tab_alias}
-            on true order by xid """, **locals()), 'mytable',
+            on true order by xid """, **locals()),
             (ra, dec, np.arange(len(ra))), (your_ra, your_dec, 'xid'), **kw)
     else:
         try:
@@ -120,11 +129,11 @@ def doit(tabname,
                 s.{racol},s.{deccol}, s.{pmracol}, s.{pmdeccol}, 1, 
                 s.{epochcol}, m.{your_ra}, m.{your_dec}, 
                 m.{yourepochcol})'''
-        RES = sqlutilpy.local_join(
+        RES = _local_join(
             str.format(
                 """
             select {colstring} from
-                  ( select * from mytable order by
+                  ( select * from {{myTable}} order by
             q3c_ang2ipix({your_ra},{your_dec})
                   ) as m
             left join lateral (select * from {tabname} as s where
@@ -133,7 +142,7 @@ def doit(tabname,
                 and {dist_str}<{rad}/3600.
                 order by {dist_str} asc limit 1) as {tab_alias}
             on true order by xid """,
-                **locals()), 'mytable', (ra, dec, np.arange(len(ra)), epoch),
+                **locals()), (ra, dec, np.arange(len(ra)), epoch),
             (your_ra, your_dec, 'xid', yourepochcol), **kw)
 
     return RES
@@ -192,15 +201,15 @@ def doit_by_key(tabname,
     if extra is None:
         extra = 'true'
     preamb = '' or preamb
-    RES = sqlutilpy.local_join(str.format(
+    RES = _local_join(str.format(
         """
-select {colstring}
-        from mytable as m
+select distinct on (m.xid) {colstring}
+        from {{myTable}} as m
     left join lateral
         (select * from {tabname} as s where m.id=s.{key_col}
-            and {extra} limit 1) as {tab_alias}
+            and {extra}) as {tab_alias}
     on true order by m.xid """, **locals()),
-                               'mytable', (keys, np.arange(len(keys))),
+                               (keys, np.arange(len(keys))),
                                ('id', 'xid'),
                                preamb=((preamb or '')),
                                host=host,
