@@ -34,6 +34,8 @@ First pip-installable release.
 - `correct_pm`: failed to import with older astropy (e.g. 5.3, the last for Python 3.9),
   because of an unused line relying on a newer astropy type.
 - `quick_hist` now loads its compiled extension from inside the package.
+- `quick_hist`: on Python >= 3.12 without setuptools its C code could not be compiled and
+  the slow Python fallback was used; setuptools is now a dependency there.
 - `pg2hdf5`: uses `numpy.rec` instead of the deprecated `numpy.core.records`.
 - `pg2hdf5.get`: a failing query raised a confusing `UnboundLocalError` or `AttributeError`
   (threads have no `terminate()`) instead of the database error.
