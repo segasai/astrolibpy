@@ -6,7 +6,7 @@ Author (2008-2024) Sergey Koposov
 Email: skoposov __AT__ ed __DOT__ ac __DOT__ uk
 
 The tools that may be still interesting to other users are 
-* idlsave.py -- module for saving/restoring sets of variables in a file
+* idlsave -- module for saving/restoring sets of variables in a file
 * lasso_plot -- module for selecting points on the plot by drawing a contour
 * clicker -- module for extracting one or many clicks coordinates from matplotlib plot
 * crossmatcher -- module for x-matching a table by position with a table inside a Postgresql database
@@ -20,9 +20,24 @@ The tools that may be still interesting to other users are
 The astrolib part of this repo is probably obsolete given the existance of astropy
 
 ### Installation
-This package does not need to be installed in the sense of 'pip install', so if you
-want to you use it, you can either copy a script that you want and add it to the current
-directory or clone the repo and add the path to PYTHONPATH
+```
+pip install git+https://github.com/segasai/astrolibpy
+```
+or, for development, clone the repo and run `pip install -e .` inside it.
+
+Use the modules as
+```
+from astrolibpy.idlplot import plot, tvhist2d
+from astrolibpy.idlsave import idlsave
+```
+The old style imports (`from idlplot import tvhist2d`, `from idlsave import idlsave`, ...)
+still work: they are thin aliases of the `astrolibpy.*` modules, but they are deprecated and
+emit a `FutureWarning` (once per module). If you previously put the repo folders in PYTHONPATH,
+remove them from there.
+
+To run the tests: `pip install -e .[test]` and `pytest tests`.
+The `crossmatcher`/`pg2hdf5` tests start a throwaway PostgreSQL server and need the q3c
+extension; point `PG_BIN` at the PostgreSQL `bin` directory if `pg_config` does not find it.
 
 ### License
 The licensing for the programs I wrote myself is GPL3. For all other

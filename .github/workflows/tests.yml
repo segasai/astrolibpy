@@ -1,0 +1,21 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # PostgreSQL + q3c for the crossmatcher/pg2hdf5 tests; the tests start
+      # their own throwaway server with initdb, so the system one is not used
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-16 postgresql-16-q3c
+      # non-editable install, so the tests check the packaged wheel incl. compat shims
+      - run: pip install .[test]
+      - run: pytest -q -rs tests
+        env:
+          PG_BIN: /usr/lib/postgresql/16/bin

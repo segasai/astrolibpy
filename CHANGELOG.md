@@ -1,0 +1,50 @@
+# Changelog
+
+## 0.1.0 (2026-12-15)
+
+First pip-installable release.
+
+### Packaging
+- All modules now live in a single `astrolibpy` package
+  (previously the `astrolib/`, `my_utils/`, `plotting/`, `utils/` and `mpfit/` folders put on PYTHONPATH).
+  Install with `pip install git+https://github.com/segasai/astrolibpy` or `pip install -e .`.
+- New import style: `from astrolibpy.idlplot import plot`, `from astrolibpy.idlsave import idlsave`.
+- The old imports (`from idlplot import plot`, ...) still work through thin aliases
+  that are installed alongside the package, but are deprecated and emit a `FutureWarning`.
+  Remove the old repo folders from PYTHONPATH.
+- Files written by `idlsave` before this change restore identically.
+
+### Removed
+- `galage`, `helcorr`: contained Python 2 code and could not be imported under Python 3.
+- `daycnv`, `convolve`: gave wrong results or failed under Python 3 (integer division).
+- `adabinner`: returned infinite values; also removed the `adaptive`, `adaptive_thresh`
+  and `adaptive_depth` options of `idlplot.plothist`, which used it.
+- `astropy2pg`: required the obsolete `sqlutil` package.
+- `workerpool`, `sky_plotter`, `helio_jd`, `bprecess`, `xyz`, `precess_xyz`: unused.
+
+### Fixed
+- `mpfit`: crashed when given integer starting parameters (`numpy.float` was removed from numpy).
+- `mpfitexpr`: same `numpy.float` problem, through `mpfit`.
+- `readcol`: the `format=` option crashed (`numpy.float`).
+- `idlplot.contour`: crashed with matplotlib >= 3.9 / 3.10 (removed `cm.get_cmap`
+  and `ContourSet.collections`).
+- `idlplot.tvhist2d`: the low-density scatter-point option crashed (`numpy.float`).
+- `sky_plotter.scatter` crashed when `ra_shift` was not given (module since removed).
+- `quick_hist` now loads its compiled extension from inside the package.
+- `pg2hdf5`: uses `numpy.rec` instead of the deprecated `numpy.core.records`.
+- `pg2hdf5.get`: a failing query raised a confusing `UnboundLocalError` or `AttributeError`
+  (threads have no `terminate()`) instead of the database error.
+- `from_hex`, `mpfitexpr`: invalid escape sequences in regular expressions
+  (a `SyntaxWarning` now, an error in future Python versions).
+
+### Tests
+- New test suite in `tests/` (`pip install -e .[test]`, then `pytest tests`), run on
+  GitHub Actions for Python 3.9 and 3.13:
+  - every module can be imported both the new and the old way;
+  - astronomy routines are checked against astropy (coordinates, precession,
+    barycentric velocity, cosmology, space velocities, proper-motion corrections);
+  - utilities (`quick_hist`, `idlsave`, `match_lists`, `sphere_rotate`, `rotate_pm`,
+    `readcol`, `mpfitexpr`, ...) are checked against known values;
+  - plotting functions in `idlplot` and `idlplotInd` are run with common options;
+  - `crossmatcher` and `pg2hdf5` are run against a throwaway PostgreSQL server
+    with q3c (skipped if none is found; set `PG_BIN` to its `bin` directory).

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "astrolibpy"
+version = "0.1.0"
+description = "Astronomy and plotting utilities (idlplot, idlsave, mpfit, ...)"
+readme = "README.md"
+authors = [{ name = "Sergey Koposov" }]
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "matplotlib", "cffi"]
+
+[project.optional-dependencies]
+test = ["pytest", "astropy", "pandas", "duckdb", "numexpr", "sqlutilpy", "psycopg[binary]", "h5py"]
+
+[project.urls]
+Homepage = "https://github.com/segasai/astrolibpy"
+
+[tool.hatch.build.targets.wheel]
+include = ["astrolibpy", "compat"]
+exclude = ["astrolibpy/_quick_hist_*"]  # cffi build products, compiled at first use
+# compat/*.py are installed as top-level modules so old "from idlplot import ..." keeps working
+sources = ["compat"]
+dev-mode-dirs = [".", "compat"]

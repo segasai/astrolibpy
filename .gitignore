@@ -1,2 +1,5 @@
 *~
 __pycache__
+astrolibpy/_quick_hist_*
+dist/
+_wtest/
