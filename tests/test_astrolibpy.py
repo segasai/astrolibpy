@@ -81,3 +81,12 @@ def test_sphdist_and_match_lists():
                             0.3)
     assert ind[0] == 0 and np.isclose(dist[0], 0.1413761, atol=1e-6)
     assert ~np.isfinite(dist[1])
+
+
+def test_version():
+    from importlib.metadata import version, PackageNotFoundError
+    try:
+        expected = version('astrolibpy')
+    except PackageNotFoundError:
+        expected = 'unknown'
+    assert astrolibpy.__version__ == expected

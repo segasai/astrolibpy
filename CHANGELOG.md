@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 (2026-12-15)
+- The version number now comes from the git tag (`hatch-vcs`) instead of `pyproject.toml`.
+- New `astrolibpy.__version__` gives the installed version.
+- `idlsave.restore`: files in the old (version 1) format written by Python 2 failed with
+  `UnicodeDecodeError`; they are now read like Python 2 files in the newer format.
+- `mpfit`, `readcol`: no longer set `array.shape` in place, which numpy 2.5 deprecates and a
+  future numpy will reject. `mpfit` also no longer reshapes the array returned by the
+  user's fit function.
+
 ## 0.1.0 (2026-12-15)
 
 First pip-installable release.

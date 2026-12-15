@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.27"]  # 1.27: SPDX license expressions
+requires = ["hatchling>=1.27", "hatch-vcs"]  # 1.27: SPDX license expressions
 build-backend = "hatchling.build"
 
 [project]
 name = "astrolibpy"
-version = "0.1.0"
+dynamic = ["version"]  # from the git tag, e.g. v0.1.1 -> 0.1.1
 description = "Astronomy and plotting utilities (idlplot, idlsave, mpfit, ...)"
 readme = "README.md"
 authors = [{ name = "Sergey Koposov" }]
@@ -17,6 +17,9 @@ test = ["pytest", "astropy", "pandas", "duckdb", "numexpr", "sqlutilpy", "psycop
 
 [project.urls]
 Homepage = "https://github.com/segasai/astrolibpy"
+
+[tool.hatch.version]
+source = "vcs"
 
 [tool.hatch.build.targets.wheel]
 include = ["astrolibpy", "compat"]

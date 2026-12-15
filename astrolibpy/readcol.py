@@ -18,7 +18,7 @@ def readcol(filename, delimiter=' ', format=None, skiprows=0, **kw):
 			ncols = res.shape[1]
 		elif res.ndim==1:
 			ncols=1
-			res.shape=(nrows,1)
+			res = res.reshape(nrows, 1)
 		else:
 			raise "Exception: wrong array dimensions" 
 

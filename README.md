@@ -30,6 +30,8 @@ Use the modules as
 from astrolibpy.idlplot import plot, tvhist2d
 from astrolibpy.idlsave import idlsave
 ```
+The installed version is in `astrolibpy.__version__`.
+
 The old style imports (`from idlplot import tvhist2d`, `from idlsave import idlsave`, ...)
 still work: they are thin aliases of the `astrolibpy.*` modules, but they are deprecated and
 emit a `FutureWarning` (once per module). If you previously put the repo folders in PYTHONPATH,
@@ -38,6 +40,14 @@ remove them from there.
 To run the tests: `pip install -e .[test]` and `pytest tests`.
 The `crossmatcher`/`pg2hdf5` tests start a throwaway PostgreSQL server and need the q3c
 extension; point `PG_BIN` at the PostgreSQL `bin` directory if `pg_config` does not find it.
+
+### Releasing
+The version comes from the git tag. To release, e.g., 0.1.1:
+```
+git tag -a v0.1.1 -m "astrolibpy 0.1.1" && git push origin v0.1.1
+rm -rf dist && uv build
+uvx twine upload dist/*
+```
 
 ### License
 The licensing for the programs I wrote myself is GPL3. For all other

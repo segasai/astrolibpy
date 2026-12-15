@@ -12,6 +12,8 @@ jobs:
           - python-version: "3.13"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # all history and tags: the version comes from the git tag
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}

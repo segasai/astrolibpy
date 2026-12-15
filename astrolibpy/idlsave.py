@@ -149,7 +149,11 @@ class idlsave:
             f.seek(0)  # there is no header in the version1 files
 
         if version == 1:
-            vard = pickle.load(f)
+            try:
+                vard = pickle.load(f)
+            except UnicodeDecodeError:  # pickled by python 2
+                f.seek(0)
+                vard = pickle.load(f, encoding='latin1')
             idlsave.dhash = vard
             f.close()
             if names is None:

@@ -131,3 +131,12 @@ def test_table_joiner():
     R = join_to_left(T1, T2, key='id')
     assert list(R['v'][[0, 2]]) == [10, 30] and np.isnan(R['v'][1])
     assert list(R['n']) == [100, -9999, 300]
+
+
+def test_idlsave_python2_file(tmp_path):
+    from astrolibpy.idlsave import idlsave
+    # version-1 file (a bare pickled dict) as python 2 wrote it:
+    # {'a': '\xf8'} with a python 2 byte string, protocol 2
+    fname = tmp_path / 'py2.psav'
+    fname.write_bytes(b'\x80\x02}q\x00U\x01aq\x01U\x01\xf8q\x02s.')
+    assert idlsave.restore(str(fname), asdict=True) == {'a': '\xf8'}
