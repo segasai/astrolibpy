@@ -103,16 +103,12 @@ def doit(tabname,
         RES = _local_join(
             str.format(
                 """
-            select {colstring} from
-                  ( select * from {{myTable}} order by
-            q3c_ang2ipix({your_ra},{your_dec})
-                  ) as m
+            select distinct on (xid) {colstring} from {{myTable}} as m
             left join lateral (select * from {tabname} as s where
             q3c_join(m.{your_ra}, m.{your_dec},
-            s.{racol}, s.{deccol}, {rad}/3600.) and {extra}
-                order by q3c_dist(m.{your_ra}, m.{your_dec},
-                s.{racol},s.{deccol}) asc limit 1) as {tab_alias}
-            on true order by xid """, **locals()),
+            s.{racol}, s.{deccol}, {rad}/3600.) and {extra}) as {tab_alias}
+            on true order by xid, q3c_dist(m.{your_ra}, m.{your_dec},
+                {tab_alias}.{racol}, {tab_alias}.{deccol}) """, **locals()),
             (ra, dec, np.arange(len(ra))), (your_ra, your_dec, 'xid'), **kw)
     else:
         try:
@@ -126,22 +122,19 @@ def doit(tabname,
         maxap = max_pm_offset + rad
         pmracol, pmdeccol = pmradeccols
         dist_str = f'''q3c_dist_pm(
-                s.{racol},s.{deccol}, s.{pmracol}, s.{pmdeccol}, 1, 
-                s.{epochcol}, m.{your_ra}, m.{your_dec}, 
+                {{a}}.{racol},{{a}}.{deccol}, {{a}}.{pmracol}, {{a}}.{pmdeccol}, 1,
+                {{a}}.{epochcol}, m.{your_ra}, m.{your_dec},
                 m.{yourepochcol})'''
+        dist_s, dist_t = dist_str.format(a='s'), dist_str.format(a=tab_alias)
         RES = _local_join(
             str.format(
                 """
-            select {colstring} from
-                  ( select * from {{myTable}} order by
-            q3c_ang2ipix({your_ra},{your_dec})
-                  ) as m
+            select distinct on (xid) {colstring} from {{myTable}} as m
             left join lateral (select * from {tabname} as s where
             q3c_join(m.{your_ra}, m.{your_dec},
             s.{racol}, s.{deccol}, {maxap}/3600.) and {extra}
-                and {dist_str}<{rad}/3600.
-                order by {dist_str} asc limit 1) as {tab_alias}
-            on true order by xid """,
+                and {dist_s}<{rad}/3600.) as {tab_alias}
+            on true order by xid, {dist_t} """,
                 **locals()), (ra, dec, np.arange(len(ra)), epoch),
             (your_ra, your_dec, 'xid', yourepochcol), **kw)
 
