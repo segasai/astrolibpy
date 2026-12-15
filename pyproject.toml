@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]  # 1.27: SPDX license expressions
 build-backend = "hatchling.build"
 
 [project]
@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Astronomy and plotting utilities (idlplot, idlsave, mpfit, ...)"
 readme = "README.md"
 authors = [{ name = "Sergey Koposov" }]
+license = "GPL-3.0-or-later"
 requires-python = ">=3.9"
 dependencies = ["numpy", "scipy", "matplotlib", "cffi"]
 
@@ -23,3 +24,8 @@ exclude = ["astrolibpy/_quick_hist_*"]  # cffi build products, compiled at first
 # compat/*.py are installed as top-level modules so old "from idlplot import ..." keeps working
 sources = ["compat"]
 dev-mode-dirs = [".", "compat"]
+
+[tool.hatch.build.targets.sdist]
+# explicit list, otherwise untracked files in the working tree get published
+include = ["astrolibpy", "compat", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+exclude = ["astrolibpy/_quick_hist_*"]

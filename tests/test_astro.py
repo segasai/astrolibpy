@@ -98,7 +98,7 @@ def test_correct_pm_vel_vs_astropy():
     # same star seen by an observer at rest in the Galactocentric frame
     rep = obs.cartesian.without_differentials().with_differentials(
         ac.CartesianDifferential(obs.velocity.d_xyz +
-                                 gcf.galcen_v_sun.xyz[:, None]))
+                                 gcf.galcen_v_sun.to_cartesian().xyz[:, None]))
     ref = gcf.realize_frame(rep).transform_to(ac.ICRS())
     cpmra, cpmdec = correct_pm(RA, DEC, pmra, pmdec, dist / 1e3)
     assert np.allclose(cpmra, ref.pm_ra_cosdec.to_value(u.mas / u.yr),

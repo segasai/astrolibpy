@@ -5,7 +5,11 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        python-version: ["3.9", "3.13"]
+        include:
+          # the last astropy for python 3.9 does not work with numpy 2
+          - python-version: "3.9"
+            extra: "numpy<2"
+          - python-version: "3.13"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,7 +19,9 @@ jobs:
       # their own throwaway server with initdb, so the system one is not used
       - run: sudo apt-get update && sudo apt-get install -y postgresql-16 postgresql-16-q3c
       # non-editable install, so the tests check the packaged wheel incl. compat shims
-      - run: pip install .[test]
+      - run: pip install ".[test]" $EXTRA
+        env:
+          EXTRA: ${{ matrix.extra }}
       - run: pytest -q -rs tests
         env:
           PG_BIN: /usr/lib/postgresql/16/bin

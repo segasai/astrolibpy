@@ -13,6 +13,7 @@ First pip-installable release.
   that are installed alongside the package, but are deprecated and emit a `FutureWarning`.
   Remove the old repo folders from PYTHONPATH.
 - Files written by `idlsave` before this change restore identically.
+- The package metadata declares the license (`GPL-3.0-or-later`); `mpfit` keeps its own permissive notice.
 
 ### Removed
 - `galage`, `helcorr`: contained Python 2 code and could not be imported under Python 3.
@@ -30,6 +31,8 @@ First pip-installable release.
   and `ContourSet.collections`).
 - `idlplot.tvhist2d`: the low-density scatter-point option crashed (`numpy.float`).
 - `sky_plotter.scatter` crashed when `ra_shift` was not given (module since removed).
+- `correct_pm`: failed to import with older astropy (e.g. 5.3, the last for Python 3.9),
+  because of an unused line relying on a newer astropy type.
 - `quick_hist` now loads its compiled extension from inside the package.
 - `pg2hdf5`: uses `numpy.rec` instead of the deprecated `numpy.core.records`.
 - `pg2hdf5.get`: a failing query raised a confusing `UnboundLocalError` or `AttributeError`

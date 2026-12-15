@@ -1,7 +1,7 @@
 # astrolibpy 
 ### This library contains a few astronomy routines that I wrote or I converted from IDL.
 
-Author (2008-2024) Sergey Koposov
+Author (2008-2026) Sergey Koposov
 
 Email: skoposov __AT__ ed __DOT__ ac __DOT__ uk
 
