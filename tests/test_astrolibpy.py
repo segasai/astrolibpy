@@ -1,7 +1,6 @@
 import importlib
 import pkgutil
 import sys
-import warnings
 
 import matplotlib
 matplotlib.use('Agg')
@@ -41,15 +40,18 @@ def test_old_style_from_import():
     assert tvhist2d is tvhist2d_new
 
 
-def test_quick_hist_compiled():
+def test_quick_hist_2d():
     from astrolibpy.quick_hist import quick_hist
     rng = np.random.default_rng(1)
     x, y = rng.uniform(size=(2, 1000))
-    with warnings.catch_warnings():
-        warnings.simplefilter('error')  # the slow fallback emits a warning
-        hh = quick_hist((x, y), range=[(0, 1), (0, 1)], nbins=[20, 10])
+    hh = quick_hist((x, y), range=[(0, 1), (0, 1)], nbins=[20, 10])
     ref = np.histogramdd((x, y), range=[(0, 1), (0, 1)], bins=[20, 10])[0]
     assert np.array_equal(hh, ref)
+    # the default range is each array's min..max; the right edge is excluded
+    y = 10 + 10 * y
+    assert quick_hist((x, y), nbins=[5, 5]).sum() == 1000 - 2
+    x[0] = np.nan  # NaNs are left out
+    assert quick_hist((x, y), range=[(0, 1), (10, 20)]).sum() == 1000 - 1
 
 
 def test_idlsave_roundtrip(tmp_path):

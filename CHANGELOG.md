@@ -15,6 +15,12 @@ First pip-installable release.
 - Files written by `idlsave` before this change restore identically.
 - The package metadata declares the license (`GPL-3.0-or-later`); `mpfit` keeps its own permissive notice.
 
+### Changed
+- `quick_hist` is now pure numpy (`numpy.bincount`) instead of C code compiled with cffi at
+  first use. Same results and interface; about 2x slower than the C code, but still ~3x
+  faster than `numpy.histogram2d`, and no compiler, cffi or setuptools are needed. The old
+  pure-Python fallback (used when compilation failed) was ~25x slower.
+
 ### Removed
 - `galage`, `helcorr`: contained Python 2 code and could not be imported under Python 3.
 - `daycnv`, `convolve`: gave wrong results or failed under Python 3 (integer division).
@@ -33,9 +39,7 @@ First pip-installable release.
 - `sky_plotter.scatter` crashed when `ra_shift` was not given (module since removed).
 - `correct_pm`: failed to import with older astropy (e.g. 5.3, the last for Python 3.9),
   because of an unused line relying on a newer astropy type.
-- `quick_hist` now loads its compiled extension from inside the package.
-- `quick_hist`: on Python >= 3.12 without setuptools its C code could not be compiled and
-  the slow Python fallback was used; setuptools is now a dependency there.
+- `quick_hist`: without `range`, every dimension used the range of the first array.
 - `pg2hdf5`: uses `numpy.rec` instead of the deprecated `numpy.core.records`.
 - `pg2hdf5.get`: a failing query raised a confusing `UnboundLocalError` or `AttributeError`
   (threads have no `terminate()`) instead of the database error.

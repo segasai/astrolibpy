@@ -10,11 +10,7 @@ readme = "README.md"
 authors = [{ name = "Sergey Koposov" }]
 license = "GPL-3.0-or-later"
 requires-python = ">=3.9"
-dependencies = [
-    "numpy", "scipy", "matplotlib", "cffi",
-    # cffi needs it to compile quick_hist at first use; python>=3.12 has no distutils
-    "setuptools; python_version >= '3.12'",
-]
+dependencies = ["numpy", "scipy", "matplotlib"]
 
 [project.optional-dependencies]
 test = ["pytest", "astropy", "pandas", "duckdb", "numexpr", "sqlutilpy", "psycopg[binary]", "h5py"]
@@ -24,7 +20,6 @@ Homepage = "https://github.com/segasai/astrolibpy"
 
 [tool.hatch.build.targets.wheel]
 include = ["astrolibpy", "compat"]
-exclude = ["astrolibpy/_quick_hist_*"]  # cffi build products, compiled at first use
 # compat/*.py are installed as top-level modules so old "from idlplot import ..." keeps working
 sources = ["compat"]
 dev-mode-dirs = [".", "compat"]
@@ -32,4 +27,3 @@ dev-mode-dirs = [".", "compat"]
 [tool.hatch.build.targets.sdist]
 # explicit list, otherwise untracked files in the working tree get published
 include = ["astrolibpy", "compat", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
-exclude = ["astrolibpy/_quick_hist_*"]

@@ -1,4 +1,4 @@
-# Copyright (C) 2009-2010 Sergey Koposov
+# Copyright (C) 2009-2026 Sergey Koposov
 # This file is part of astrolibpy
 #
 #  astrolibpy is free software: you can redistribute it and/or modify
@@ -14,116 +14,7 @@
 #  You should have received a copy of the GNU General Public License
 #  along with astrolibpy.  If not, see <http://www.gnu.org/licenses/>.
 
-from __future__ import print_function
-from functools import reduce
-import warnings
 import numpy as np
-import hashlib
-import importlib
-import os
-
-
-def _getcode():
-    cdef = """
- void hister(
-  double cur_range0,
-  double cur_range1,
-  int cur_nbins,
-  int cur_mult,
-  double *cur_arr,
-  int64_t *poss,
-  int64_t *ind,
-  int nx);
-
- void adder_now(
-  int64_t* res,
-  int64_t* poss,
-  int newlen);
-
- void adder_wei(
-  double* res,
-  int64_t* poss,
-  double* weights,
-  int newlen);
-
- """
-
-    src = """
- static void hister(
-  double cur_range0,
-  double cur_range1,
-  int cur_nbins,
-  int cur_mult,
-  double *cur_arr,
-  int64_t *poss,
-  int64_t *ind,
-  int nx)
-  {
-   int64_t i, cur_pos;
-   double curfac = cur_nbins * 1./ (cur_range1- cur_range0);
-   for(i=0;i<nx;i++)
-   {
-    if (ind[i] == 0) {continue;}
-    // skip if we are already outside the ranges
-    cur_pos = (int)floor( ( cur_arr[i]-cur_range0) * curfac);
-    if ((cur_pos>=0 ) && (cur_pos<cur_nbins))
-    {
-     poss[i] = poss[i] + cur_pos * cur_mult;
-    }
-    else
-    {
-     ind[i]=0;
-    }
-   }
-  }
-
- static void adder_now(
-  int64_t* res,
-  int64_t* poss,
-  int newlen)
- {
-  int i;
-  for (i=0; i<newlen ;i++)
-  {
-   res[poss[i]] = res[poss[i]] + 1;
-  }
- }
-
- static void adder_wei(
-  double* res,
-  int64_t* poss,
-  double* weights,
-  int newlen)
- {
-  int i;
-  for (i=0; i<newlen ;i++)
-  {
-   res[poss[i]] = res[poss[i]]+weights[i];
-  }
- }
-    """
-    return cdef, src
-
-
-def _hasher(cdef, src):
-    md5 = hashlib.md5((cdef + src).encode('utf-8')).hexdigest()[:6]
-    return md5
-
-
-def _getlibname():
-    hash = _hasher(*_getcode())
-    return '_quick_hist_' + hash
-
-
-def _buildlib():
-    cdef, src = _getcode()
-    libname = _getlibname()
-    from cffi import FFI
-    ffibuilder = FFI()
-    ffibuilder.cdef(cdef)
-    ffibuilder.set_source(libname, src)
-    dir = os.path.abspath(os.path.dirname(__file__))
-    ffibuilder.compile(tmpdir=dir, verbose=True)
 
 
 def quick_hist(arrs, range=None, nbins=None, weights=None, getPos=False):
@@ -143,9 +34,7 @@ def quick_hist(arrs, range=None, nbins=None, weights=None, getPos=False):
  """
     nd = len(arrs)
     if range is None:
-        range = []
-        for i in np.arange(nd):
-            range.append((arrs[0].min(), arrs[0].max()))
+        range = [(a.min(), a.max()) for a in arrs]
     if nbins is None:
         nbins = [10] * nd
 
@@ -164,89 +53,23 @@ def quick_hist(arrs, range=None, nbins=None, weights=None, getPos=False):
         if (weights.size) != nx:
             raise ValueError('The weights array MUST have the same length as'
                              ' the input arrays')
-    # convert all the bins into integers
     nbins = [int(_tmp) for _tmp in nbins]
 
-    poss = np.zeros((nx, ), dtype=np.int64)
-    ind = np.ones((nx, ), dtype=np.int64)
-    nbins_rev = nbins + []
-    nbins_rev.reverse()
-    mults = (reduce(lambda x, y: x + [y * x[-1]], nbins_rev, [1]))[:-1]
-    mults.reverse()
-    assert (poss.flags['C_CONTIGUOUS'])
-    assert (ind.flags['C_CONTIGUOUS'])
-    slow = False
-    modname = _getlibname()
-
-    for i in np.arange(nd):
-        cur_arr = np.ascontiguousarray(arrs[i], dtype=np.float64)
-        cur_range0 = float(range[i][0])
-        cur_range1 = float(range[i][1])
-        cur_nbins = int(nbins[i])
-        cur_mult = int(mults[i])
-        try:
-            try:
-                M = importlib.import_module('.' + modname, __package__)
-                # from _quick_hist import ffi, lib
-            except ModuleNotFoundError:
-                _buildlib()
-                M = importlib.import_module('.' + modname, __package__)
-            poss_ffi = M.ffi.cast('int64_t *', M.ffi.from_buffer(poss))
-            ind_ffi = M.ffi.cast('int64_t *', M.ffi.from_buffer(ind))
-            cur_arr_ffi = M.ffi.cast('double *', M.ffi.from_buffer(cur_arr))
-
-            M.lib.hister(cur_range0, cur_range1, cur_nbins, cur_mult,
-                         cur_arr_ffi, poss_ffi, ind_ffi, nx)
-        except:  # noqa
-            warnings.warn("Sorry the compiled version didn't work :(,"
-                          "executing a slower Python-only version.")
-            slow = True
-            cur_pos = (cur_arr - cur_range0) * (cur_nbins * 1. /
-                                                (cur_range1 - cur_range0))
-            cur_pos = np.floor(cur_pos).astype(np.int64)
-            ind = ind * ((cur_pos >= 0) & (cur_pos < cur_nbins))
-            poss += cur_pos * cur_mult
-
-    ind = ind.astype(bool)
-
-    poss = poss[ind]
-    newlen = len(poss)
-
-    nret = np.array(nbins, dtype=np.int64).prod()
-
-    if weights is not None:
-        res = np.zeros(nret, dtype=np.float64)
-        weightsind = np.ascontiguousarray(weights[ind], dtype=np.float64)
-    else:
-        res = np.zeros(nret, dtype=np.int64)
-
+    # flat (row-major) bin index of every point; bins include the left edge
+    # and exclude the right one; points outside the range (or NaN) are dropped
+    pos = np.zeros(nx, dtype=np.int64)
+    good = np.ones(nx, dtype=bool)
+    for cur_arr, (r0, r1), nb in zip(arrs, range, nbins):
+        cur_pos = np.floor((np.asarray(cur_arr, dtype=np.float64) - r0) *
+                           (nb / (r1 - r0)))
+        good &= (cur_pos >= 0) & (cur_pos < nb)
+        pos = pos * nb + np.where(good, cur_pos, 0).astype(np.int64)
+    res = np.bincount(pos[good],
+                      weights=None if weights is None else weights[good],
+                      minlength=int(np.prod(nbins)))
+    # bincount returns ints for empty input even with weights
+    res = res.astype(np.int64 if weights is None else np.float64,
+                     copy=False).reshape(nbins)
     if not getPos:
-        del ind
-
-    assert (res.flags['C_CONTIGUOUS'])
-    assert (poss.flags['C_CONTIGUOUS'])
-
-    if not slow:
-        poss_ffi = M.ffi.cast('int64_t *', M.ffi.from_buffer(poss))
-
-        if weights is not None:
-            weightsind_ffi = M.ffi.cast('double *',
-                                        M.ffi.from_buffer(weightsind))
-            res_ffi = M.ffi.cast('double *', M.ffi.from_buffer(res))
-            M.lib.adder_wei(res_ffi, poss_ffi, weightsind_ffi, newlen)
-        else:
-            res_ffi = M.ffi.cast('int64_t *', M.ffi.from_buffer(res))
-            M.lib.adder_now(res_ffi, poss_ffi, newlen)
-    else:
-        if weights is None:
-            for i in np.arange(len(poss)):
-                res[poss[i]] += 1
-        else:
-            for i in np.arange(len(poss)):
-                res[poss[i]] += weightsind[i]
-    if not getPos:
-        return res.reshape(nbins)
-    else:
-        H = np.zeros(len(ind), dtype=np.int64) - 1
-        H[ind] = poss
-        return res.reshape(nbins), H
+        return res
+    return res, np.where(good, pos, -1)
