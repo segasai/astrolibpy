@@ -17,9 +17,13 @@ The tools that may be still interesting to other users are
 * [idlplot](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/idlplot.py)/[idlplotInd](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/idlplotInd.py) -- set of wrappers for plotting in IDL style where your command has all 
   the options you want. Also allows efficient histogramming, subsetting etc
 
+and a few other astrolib routines such as [sphdist](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/sphdist.py), [euler](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/euler.py),
+solar reflex corrections [correct_pm](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/correct_pm.py), and spherical rotation [sphere_rotate](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/sphere_rotate.py)
+and [rotate_pm](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/rotate_pm.py).
 
-
-The astrolib part of this repo is probably obsolete given the existance of astropy
+Previously, before the existence of astropy, this repo had many IDL astrolib routines.
+Now the equivalent functionality is available through astropy. A handful of old routines
+are kept here for convenience.
 
 ### Installation
 astrolibpy is on [PyPI](https://pypi.org/project/astrolibpy/):
