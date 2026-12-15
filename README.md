@@ -1,4 +1,6 @@
 # astrolibpy 
+[![tests](https://github.com/segasai/astrolibpy/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/segasai/astrolibpy/actions/workflows/tests.yml)
+
 ### This library contains a few astronomy routines that I wrote or I converted from IDL.
 
 Author (2008-2026) Sergey Koposov
