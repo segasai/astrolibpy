@@ -8,13 +8,13 @@ Author (2008-2026) Sergey Koposov
 Email: skoposov __AT__ ed __DOT__ ac __DOT__ uk
 
 The tools that may be still interesting to other users are 
-* idlsave -- module for saving/restoring sets of variables in a file
-* lasso_plot -- module for selecting points on the plot by drawing a contour
-* clicker -- module for extracting one or many clicks coordinates from matplotlib plot
-* crossmatcher -- module for x-matching a table by position with a table inside a Postgresql database
-* match_lists -- x-match lists by position on the sky using kd-tree
-* mpfit -- Levenberg-Marquardt fitter (converted from IDL)
-* idlplot/idlplotInd -- set of wrappers for plotting in IDL style where your command has all 
+* [idlsave](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/idlsave.py) -- module for saving/restoring sets of variables in a file
+* [lasso_plot](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/lasso_plot.py) -- module for selecting points on the plot by drawing a contour
+* [clicker](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/clicker.py) -- module for extracting one or many clicks coordinates from matplotlib plot
+* [crossmatcher](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/crossmatcher.py) -- module for x-matching a table by position with a table inside a Postgresql database
+* [match_lists](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/match_lists.py) -- x-match lists by position on the sky using kd-tree
+* [mpfit](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/mpfit.py) -- Levenberg-Marquardt fitter (converted from IDL)
+* [idlplot](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/idlplot.py)/[idlplotInd](https://github.com/segasai/astrolibpy/blob/master/astrolibpy/idlplotInd.py) -- set of wrappers for plotting in IDL style where your command has all 
   the options you want. Also allows efficient histogramming, subsetting etc
 
 
